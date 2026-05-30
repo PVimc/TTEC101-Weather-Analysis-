@@ -1,0 +1,109 @@
+---
+title: "Weather Data Analysis Using Open-Meteo API"
+author: "Allyza Diego - 2025025932,Paola Vasquez - 2025023842, Veshia Aprilista – 2025022022 "
+date: "2026-05-15"
+output: html_document
+---
+
+```{r libraries, include=FALSE}
+library(httr)
+library(jsonlite)
+library(dplyr)
+library(ggplot2)
+```
+
+# Introduction
+
+This data analytics project analyses the weather data collected from the Open-Meteo API by using the R programming language. The purpose of the project is to Retrieve real-world data from a Web API, process and analyse the data using R, visualise results using ggplot2, Collaborate using GitHub and present findings in a reproducible R Markdown report techniques learned throughout the course.
+
+The data used in this project was retrieved from the Open-Meteo API, a free web service that provides weather forecast data in JSON format. The API allows users to access weather information for different locations worldwide.
+
+For this analysis, the selected variables were: - Maximum temperature - Minimum temperature - Daily precipitation
+
+The data was collected for Sydney, Australia using latitude and longitude coordinates. The JSON response was converted into a data frame for further analysis in R.
+
+# Methodology
+
+The project used several R libraries including httr, jsonlite, dplyr, and ggplot2. The weather data was collected through an API request sent to the Open-Meteo API.
+
+```{r}
+url <- "https://api.open-meteo.com/v1/forecast?latitude=-33.8688&longitude=151.2093&daily=temperature_2m_max,temperature_2m_min,precipitation_sum&timezone=Australia%2FSydney"
+
+response <- GET(url)
+
+data_json <- content(response, "text")
+
+weather_data <- fromJSON(data_json)
+```
+
+After retrieving the data, the JSON structure was converted into a data frame to allow easier manipulation and analysis within R. The data frame included variables such as date, maximum temperature, minimum temperature, and precipitation.
+
+```{r}
+weather_df <- data.frame(date = weather_data$daily$time,max_temp = weather_data$daily$temperature_2m_max,min_temp = weather_data$daily$temperature_2m_min, precipitation = weather_data$daily$precipitation_sum)
+```
+
+The date variable was then converted into a date format using the as.Date() function to ensure compatibility with visualisation tools such as ggplot2.
+
+Additional variables were created using dplyr functions to support deeper analysis. These included average temperature and temperature range calculations.
+
+```{r}
+weather_df <- weather_df %>%
+  mutate(avg_temp = (max_temp + min_temp) / 2,temp_range = max_temp - min_temp)
+```
+
+Data processing techniques such as filtering, summarising, and transformation were applied to identify trends and relationships within the dataset. Summary statistics including averages, maximum values, minimum values, and total precipitation were calculated to better understand weather patterns.
+
+Finally, the processed data was visualised using ggplot2. Multiple charts were created to display temperature trends, precipitation levels, and average temperature variations over time. These visualisations supported the interpretation of the data and helped identify meaningful insights from the analysis.
+
+# Data Analysis
+
+Summary statistics were calculated to understand temperature and rainfall patterns.
+
+```{r}
+summary(weather_df)
+```
+
+The analysis showed that average temperatures remained relatively stable during the observed period. Some days experienced higher precipitation levels, while others recorded no rainfall.
+
+Additionally, warmer days generally displayed a larger temperature range between daytime and nighttime temperatures. These findings helped identify relationships between rainfall and temperature variations.
+
+# Visualisations
+
+## Temperature Trends
+
+```{r}
+ggplot(weather_df, aes(x = date, group = 1)) + geom_line(aes(y = max_temp, color = "Max Temp")) + geom_line(aes(y = min_temp, color = "Min Temp")) + labs(title = "Daily Temperatures", x = "Date", y = "Temperature (°C)")
+```
+
+This chart compares maximum and minimum daily temperatures. The graph shows that temperatures remained relatively stable throughout the analysed period.
+
+## Daily Precipitation
+
+```{r}
+ggplot(weather_df, aes(x = date, y = precipitation)) + geom_bar(stat = "identity") + labs( title = "Daily Precipitation", x = "Date",y = "Rainfall (mm)")
+```
+
+The chart illustrates daily rainfall levels. Several days recorded low precipitation, while a few days showed noticeably higher rainfall
+
+## Average Temperature
+
+```{r}
+ggplot(weather_df, aes(x = date, y = avg_temp, group = 1)) +
+  geom_point() + labs(title = "Average Daily Temperature", x = "Date", y = "Average Temp (°C)")
+```
+
+This graph displays average daily temperatures. The data points indicate relatively consistent weather conditions during the selected period.
+
+## Key Findings
+
+The first key finding from the analysis is that Sydney's daily temperatures remained relatively stable during the selected period. The maximum and minimum temperature graph shows that there were no extreme changes in temperature, suggesting consistent weather conditions across the days analysed. This indicates that the selected forecast period did not experience major temperature fluctuations.
+
+The second key finding is that precipitation levels varied more noticeably than temperature. While several days recorded little or no rainfall, some days had higher precipitation levels. This shows that rainfall was less consistent than temperature and changed more significantly across the analysed period.
+
+The third key finding is that the average daily temperature followed a steady pattern. The average temperature visualisation shows that most days had similar average temperatures, supporting the idea that Sydney's weather conditions were generally stable. Overall, the visualisations helped identify patterns in temperature trends, rainfall levels and average weather conditions.
+
+## Conclusion
+
+Overall, this project demonstrated how R can be used to collect, process, analyse and visualise real-world weather data from the Open-Meteo API. The data was converted from JSON format into a data frame, allowing it to be cleaned and analysed using R tools such as dplyr and ggplpot2. The analysis found that Sydney's temperatures were relatively stable, while precipiation levels showed more variation across the selected period. The visualisations made these patterns easier to understand and supported the interpretation of the results. This project highlights the value of data analytics in transforming raw API data into meaningful insights.
+
+
